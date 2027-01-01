@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .db import init_db
-from .routers import audit, auth, compare_ask, contracts, obligations
+from .routers import audit, compare_ask, contracts, obligations
 from .services.llm import get_llm_status
 
 app = FastAPI(
@@ -32,7 +32,6 @@ def health():
     return {"status": "ok", "llm": get_llm_status()}
 
 
-app.include_router(auth.router)
 app.include_router(audit.router)
 app.include_router(contracts.router)
 app.include_router(obligations.router)
