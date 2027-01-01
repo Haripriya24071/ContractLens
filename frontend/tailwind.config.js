@@ -7,12 +7,23 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: "#1B2430",
-        paper: "#FFFFFF",
-        mist: "#EEF1F4",
-        source: "#FFE45C",
-        action: "#2347C5",
-        overdue: "#B42318",
+        // Core design tokens + Fragments archival palette
+        ink: "#1A1918",
+        paper: "#EFECE4",
+        pure: "#FFFFFF",
+        mist: "#E2DDD2",
+        source: "#F2CE47",
+        action: "#1C34A6",
+        overdue: "#A61C34",
+        // Extended Fragments palette
+        void: "#141414",
+        archive: "#1A1918",
+        cobalt: "#1C34A6",
+        crimson: "#A61C34",
+        plum: "#5B28A6",
+        mustard: "#F2CE47",
+        mauve: "#C26B91",
+        cream: "#EFECE4",
       },
       fontFamily: {
         doc: ['"Source Serif 4"', "Georgia", "serif"],
