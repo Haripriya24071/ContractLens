@@ -109,8 +109,8 @@ export default function LandingPage() {
           </Link>
 
           <div className="flex items-center gap-3">
-            <Link href="/login" className="text-xs font-medium text-cream/75 hover:text-cream">
-              Sign in
+            <Link href="/audit" className="text-xs font-medium text-cream/75 hover:text-cream">
+              Audit Export
             </Link>
             <Link
               href="/contracts"
