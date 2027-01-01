@@ -118,24 +118,27 @@ Effective Date: 15 November 2026
 
 def write_pdf(text: str, out_path: Path) -> None:
     pdf = FPDF()
+    pdf.set_margins(16, 16, 16)
     pdf.set_auto_page_break(auto=True, margin=16)
     pdf.add_page()
     pdf.set_font("Helvetica", size=10)
     lines = text.strip().splitlines()
     for i, line in enumerate(lines):
+        pdf.set_x(pdf.l_margin)
         if i == 0:
             pdf.set_font("Helvetica", "B", 14)
-            pdf.multi_cell(0, 8, line)
+            pdf.multi_cell(pdf.epw, 8, line)
             pdf.set_font("Helvetica", size=10)
         elif line.startswith(tuple(f"{n}. " for n in range(1, 20))):
             pdf.ln(2)
+            pdf.set_x(pdf.l_margin)
             pdf.set_font("Helvetica", "B", 11)
-            pdf.multi_cell(0, 6.5, line)
+            pdf.multi_cell(pdf.epw, 6.5, line)
             pdf.set_font("Helvetica", size=10)
         elif line.strip() == "":
             pdf.ln(2)
         else:
-            pdf.multi_cell(0, 5.5, line)
+            pdf.multi_cell(pdf.epw, 5.5, line)
     pdf.output(str(out_path))
 
 
