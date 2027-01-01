@@ -29,18 +29,19 @@ export function AppShell({
         }`}
       >
         <div className="max-w-7xl mx-auto px-5 h-full flex items-center justify-between gap-6">
-          {/* Logo on left corner */}
+          {/* Fun stacked-folders logo on left corner */}
           <Link
             href="/"
             aria-label="ContractLens home"
-            className="inline-flex items-center gap-2 shrink-0 group"
+            className="inline-flex items-center gap-2.5 shrink-0 group"
           >
-            <span
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border text-[11px] font-doc font-bold tracking-tight transition-transform group-hover:scale-105 ${
-                isDark ? "border-cream/75 text-cream" : "border-ink text-ink"
-              }`}
-            >
-              CL
+            <img
+              src="/logo.jpg"
+              alt="ContractLens"
+              className="h-9 w-9 rounded-lg object-cover border border-white/15 shadow-sm transition-transform group-hover:scale-105"
+            />
+            <span className={`font-doc text-base font-semibold tracking-tight ${isDark ? "text-cream" : "text-ink"}`}>
+              ContractLens
             </span>
           </Link>
 
