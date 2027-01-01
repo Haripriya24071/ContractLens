@@ -2,12 +2,14 @@ from datetime import date, timedelta
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import Alert, AuditLog, ContractFamily, Document, Obligation
 from ..schemas import AlertOut, AlertPatch, DraftOut, DraftRequest, ObligationOut, ObligationPatch
 from ..services.drafts import generate_draft
+from ..services.email import is_smtp_configured, send_alerts_digest
 from .contracts import _serialize_obligation
 
 router = APIRouter(tags=["obligations"])
@@ -200,3 +202,47 @@ def patch_alert(alert_id: int, body: AlertPatch, db: Session = Depends(get_db)):
         acknowledged=a.acknowledged,
         is_due_now=a.send_on <= today and not a.acknowledged,
     )
+
+
+class SendAlertsEmailRequest(BaseModel):
+    to_email: Optional[str] = None
+
+
+@router.post("/alerts/send-email")
+def send_alerts_email(body: SendAlertsEmailRequest, db: Session = Depends(get_db)):
+    if not is_smtp_configured():
+        raise HTTPException(
+            status_code=400,
+            detail="SMTP is not configured. Add SMTP_HOST, SMTP_USER, and SMTP_PASSWORD to backend/.env.",
+        )
+    import os
+    recipient = (body.to_email or os.getenv("SMTP_USER", "")).strip()
+    if not recipient or "@" not in recipient:
+        raise HTTPException(status_code=400, detail="Valid recipient email required.")
+
+    docs = {d.id: d.title for d in db.query(Document).all()}
+    pending = db.query(Alert).filter(Alert.acknowledged == False).order_by(Alert.send_on.asc()).all()  # noqa: E712
+    payload = []
+    for a in pending:
+        ob = a.obligation
+        if not ob:
+            continue
+        payload.append({
+            "team": ob.team,
+            "due_date": ob.due_date.isoformat() if ob.due_date else None,
+            "message": a.message,
+            "document_title": docs.get(ob.document_id, "Contract"),
+        })
+    try:
+        res = send_alerts_digest(recipient, payload)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Failed to send email: {exc}")
+
+    db.add(AuditLog(
+        actor="user",
+        action="alerts_email_sent",
+        target=recipient,
+        details=f"count={len(payload)}",
+    ))
+    db.commit()
+    return res
