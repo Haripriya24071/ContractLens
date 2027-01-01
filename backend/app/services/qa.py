@@ -9,6 +9,7 @@ STOPWORDS = {
     "how", "does", "did", "can", "will", "would", "could", "should", "are", "was",
     "were", "our", "their", "any", "all", "from", "into", "about", "there", "have",
     "has", "had", "not", "yes", "but", "they", "them", "you", "your", "its", "per",
+    "period", "term", "terms", "clause", "section", "agreement", "contract",
 }
 
 SYNONYMS = {
