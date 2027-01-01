@@ -36,11 +36,16 @@ function ContractsLibraryInner() {
   const [counterparty, setCounterparty] = useState("");
   const [familyId, setFamilyId] = useState<string>("");
 
-  const loadContracts = async (q?: string, dt?: string) => {
+  const loadContracts = async (q?: string, dt?: string, autoSeed = false) => {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.listContracts(q, dt);
+      let data = await api.listContracts(q, dt);
+      if (autoSeed && !q && !dt && data.length === 0) {
+        setProcessingMsg("Loading Northstar sample dossiers through the live pipeline...");
+        data = await api.loadSamples();
+        setProcessingMsg(null);
+      }
       setContracts(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load contracts. Is the backend running?");
@@ -50,7 +55,7 @@ function ContractsLibraryInner() {
   };
 
   useEffect(() => {
-    loadContracts(search, docTypeFilter);
+    loadContracts(search, docTypeFilter, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docTypeFilter]);
 
