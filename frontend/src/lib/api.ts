@@ -126,6 +126,12 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ acknowledged }),
     }),
+  sendAlertsEmail: (to_email?: string) =>
+    req<{ sent: boolean; to?: string; subject?: string; reason?: string }>("/alerts/send-email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ to_email: to_email || null }),
+    }),
   whatIfTerminate: (docId: number, termination_date: string) =>
     req<{
       termination_date: string;
