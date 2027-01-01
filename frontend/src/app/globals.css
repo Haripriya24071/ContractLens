@@ -3,12 +3,19 @@
 @tailwind utilities;
 
 :root {
-  --ink: #1B2430;
-  --paper: #FFFFFF;
-  --mist: #EEF1F4;
-  --source: #FFE45C;
-  --action: #2347C5;
-  --overdue: #B42318;
+  --ink: #1A1918;
+  --paper: #EFECE4;
+  --mist: #E2DDD2;
+  --source: #F2CE47;
+  --action: #1C34A6;
+  --overdue: #A61C34;
+  --void: #141414;
+  --cobalt: #1C34A6;
+  --crimson: #A61C34;
+  --plum: #5B28A6;
+  --mustard: #F2CE47;
+  --mauve: #C26B91;
+  --cream: #EFECE4;
   --font-doc: "Source Serif 4", Georgia, serif;
   --font-ui: "IBM Plex Sans", system-ui, sans-serif;
 }
@@ -27,9 +34,38 @@ html, body {
 mark.source-highlight {
   background-color: var(--source);
   color: var(--ink);
-  padding: 0.08em 0.22em;
-  border-radius: 3px;
+  padding: 0.08em 0.24em;
+  border-radius: 2px;
   box-decoration-break: clone;
+}
+
+/* Archival folder tab clip-path inspired by Fragments */
+.folder-tab {
+  clip-path: polygon(0 100%, 0 12%, 2% 0, 96% 0, 100% 100%);
+}
+
+/* Punched binder holes for open dossier view */
+.binder-holes {
+  background-image: radial-gradient(circle at 18px 28px, #141414 7px, transparent 7.5px);
+  background-size: 36px 76px;
+  background-repeat: repeat-y;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-motion {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@keyframes spineScroll {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+
+.animate-spine {
+  animation: spineScroll 24s linear infinite;
 }
 
 @media print {
@@ -37,7 +73,7 @@ mark.source-highlight {
     display: none !important;
   }
   body {
-    background: #FFFFFF;
-    color: #1B2430;
+    background: #FFFFFF !important;
+    color: #1A1918 !important;
   }
 }
