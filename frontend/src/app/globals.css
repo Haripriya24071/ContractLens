@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #1B2430;
+  --paper: #FFFFFF;
+  --mist: #EEF1F4;
+  --source: #FFE45C;
+  --action: #2347C5;
+  --overdue: #B42318;
+  --font-doc: "Source Serif 4", Georgia, serif;
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+html, body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+
+.font-doc {
+  font-family: var(--font-doc);
+}
+
+/* Signature highlighted clause marker — yellow means "source" and nothing else */
+mark.source-highlight {
+  background-color: var(--source);
+  color: var(--ink);
+  padding: 0.08em 0.22em;
+  border-radius: 3px;
+  box-decoration-break: clone;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF;
+    color: #1B2430;
+  }
+}
