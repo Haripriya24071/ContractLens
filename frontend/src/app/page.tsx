@@ -82,24 +82,21 @@ export default function LandingPage() {
     <div className="min-h-screen bg-void text-cream overflow-x-clip">
       {/* Minimal navbar matching both references */}
       <header className="fixed top-0 inset-x-0 z-50 h-14 bg-void/80 backdrop-blur border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-6 h-full grid grid-cols-3 items-center">
-          <nav className="flex items-center gap-5 text-xs text-cream/65">
-            <a href="#journey" className="hover:text-cream">Journey</a>
-            <Link href="/contracts" className="hover:text-cream">Fragments</Link>
-            <Link href="/inbox" className="hover:text-cream">Inbox</Link>
-            <Link href="/timeline" className="hover:text-cream">Timeline</Link>
-          </nav>
-          <div className="flex justify-center">
-            <Link href="/" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-cream/80 font-doc text-[11px] font-bold">
-              CL
-            </Link>
-          </div>
-          <div className="flex items-center justify-end gap-5 text-xs">
+        <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between gap-6">
+          <Link href="/" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-cream/80 font-doc text-[11px] font-bold shrink-0">
+            CL
+          </Link>
+          <nav className="flex items-center gap-5 text-xs">
+            <a href="#journey" className="text-cream/65 hover:text-cream">Journey</a>
+            <Link href="/contracts" className="text-cream/65 hover:text-cream">Fragments</Link>
+            <Link href="/inbox" className="text-cream/65 hover:text-cream">Inbox</Link>
+            <Link href="/timeline" className="text-cream/65 hover:text-cream">Timeline</Link>
+            <Link href="/alerts" className="text-cream/65 hover:text-cream">Alerts</Link>
             <Link href="/audit" className="text-cream/65 hover:text-cream">Audit</Link>
             <Link href="/contracts" className="px-3.5 py-1.5 rounded-full bg-mustard text-ink font-semibold hover:bg-mustard/90">
               Archive
             </Link>
-          </div>
+          </nav>
         </div>
       </header>
 
