@@ -141,3 +141,15 @@ class AuditLog(Base):
     target = Column(String(255), nullable=False)
     details = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    full_name = Column(String(150), nullable=False)
+    password_hash = Column(String(512), nullable=False)
+    role = Column(String(30), nullable=False, default="editor")  # admin | editor | viewer
+    is_active = Column(Boolean, nullable=False, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
