@@ -28,30 +28,40 @@ export function AppShell({
           isDark ? "bg-void/95 border-white/10" : "bg-cream/95 border-ink/10"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-5 h-full grid grid-cols-3 items-center">
+        <div className="max-w-7xl mx-auto px-5 h-full flex items-center justify-between gap-6">
+          {/* Logo on left corner */}
+          <Link
+            href="/"
+            aria-label="ContractLens home"
+            className="inline-flex items-center gap-2 shrink-0 group"
+          >
+            <span
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border text-[11px] font-doc font-bold tracking-tight transition-transform group-hover:scale-105 ${
+                isDark ? "border-cream/75 text-cream" : "border-ink text-ink"
+              }`}
+            >
+              CL
+            </span>
+          </Link>
+
+          {/* All navigation keys on right corner */}
           <nav className="flex items-center gap-5 overflow-x-auto" aria-label="Primary navigation">
             <Link href="/contracts" className={linkCls("/contracts")}>Explore</Link>
             <Link href="/timeline" className={linkCls("/timeline")}>Timeline</Link>
             <Link href="/inbox" className={linkCls("/inbox")}>Inbox</Link>
             <Link href="/alerts" className={linkCls("/alerts")}>Alerts</Link>
-          </nav>
-
-          <div className="flex justify-center">
+            <Link href="/audit" className={linkCls("/audit")}>Audit</Link>
             <Link
-              href="/"
-              aria-label="ContractLens home"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border text-[11px] font-doc font-bold tracking-tight transition-transform hover:scale-105 ${
-                isDark ? "border-cream/75 text-cream" : "border-ink text-ink"
+              href="/contracts"
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
+                isDark
+                  ? "bg-mustard text-ink hover:bg-mustard/90"
+                  : "bg-cobalt text-cream hover:bg-cobalt/90"
               }`}
             >
-              CL
+              Archive
             </Link>
-          </div>
-
-          <div className="flex items-center justify-end gap-5">
-            <Link href="/audit" className={linkCls("/audit")}>Audit</Link>
-            <Link href="/contracts" className={linkCls("/contracts")}>Archive</Link>
-          </div>
+          </nav>
         </div>
       </header>
 
