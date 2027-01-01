@@ -1,18 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { FileText, Inbox, Calendar, Bell, ShieldCheck, LogIn, LogOut } from "lucide-react";
-import { api, getStoredToken, setStoredToken } from "@/lib/api";
-import type { UserAccount } from "@/lib/types";
+import { usePathname } from "next/navigation";
+import { FileText, Inbox, Calendar, Bell, Download, ArrowRight } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/contracts", label: "Fragments", icon: FileText },
   { href: "/inbox", label: "Inbox", icon: Inbox },
   { href: "/timeline", label: "Timeline", icon: Calendar },
   { href: "/alerts", label: "Alerts", icon: Bell },
-  { href: "/audit", label: "Audit & Roles", icon: ShieldCheck },
+  { href: "/audit", label: "Audit Export", icon: Download },
 ];
 
 export function AppShell({
@@ -23,29 +20,6 @@ export function AppShell({
   dark?: boolean;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [user, setUser] = useState<UserAccount | null>(null);
-
-  useEffect(() => {
-    const token = getStoredToken();
-    if (!token) {
-      setUser(null);
-      return;
-    }
-    api
-      .me()
-      .then(setUser)
-      .catch(() => {
-        setStoredToken(null);
-        setUser(null);
-      });
-  }, [pathname]);
-
-  const handleSignOut = () => {
-    setStoredToken(null);
-    setUser(null);
-    router.push("/login");
-  };
 
   return (
     <div className={`min-h-screen flex flex-col ${dark ? "bg-void text-cream" : "bg-cream text-ink"}`}>
@@ -82,7 +56,7 @@ export function AppShell({
             })}
           </nav>
 
-          {/* Centered archival circular monogram matching Fragments video */}
+          {/* Centered archival circular monogram */}
           <Link
             href="/"
             className="hidden md:inline-flex items-center gap-2 shrink-0 group"
@@ -97,38 +71,17 @@ export function AppShell({
             </span>
           </Link>
 
-          {user ? (
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="text-right leading-tight hidden sm:block">
-                <div className="text-xs font-medium">{user.full_name}</div>
-                <div className={`text-[10px] uppercase tracking-wider font-semibold ${dark ? "text-mustard" : "text-cobalt"}`}>
-                  {user.role}
-                </div>
-              </div>
-              <button
-                onClick={handleSignOut}
-                className={`p-1.5 rounded border ${
-                  dark ? "border-white/20 hover:bg-white/10 text-cream/80" : "border-ink/20 hover:bg-ink/10 text-ink/70"
-                }`}
-                title="Sign out"
-                aria-label="Sign out"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ) : (
-            <Link
-              href="/login"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors whitespace-nowrap ${
-                dark
-                  ? "bg-mustard text-ink hover:bg-mustard/90"
-                  : "bg-cobalt text-cream hover:bg-cobalt/90"
-              }`}
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              <span>Sign in</span>
-            </Link>
-          )}
+          <Link
+            href="/contracts"
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors whitespace-nowrap ${
+              dark
+                ? "bg-mustard text-ink hover:bg-mustard/90"
+                : "bg-cobalt text-cream hover:bg-cobalt/90"
+            }`}
+          >
+            <span>Archive</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </header>
 
@@ -141,7 +94,7 @@ export function AppShell({
           dark ? "border-white/10 text-cream/45" : "border-ink/10 text-ink/55"
         }`}
       >
-        ContractLens · Unindexed Materials / Verified Obligations · Not legal advice. Dates &amp; money are calculated in code.
+        ContractLens · Verified Obligations &amp; Audit Export · Not legal advice. Dates &amp; money are calculated in code.
       </footer>
     </div>
   );
