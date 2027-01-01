@@ -178,3 +178,27 @@ export interface AlertItem {
   acknowledged: boolean;
   is_due_now: boolean;
 }
+
+export interface UserAccount {
+  id: number;
+  email: string;
+  full_name: string;
+  role: "admin" | "editor" | "viewer";
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface AuthTokenResponse {
+  access_token: string;
+  token_type: string;
+  user: UserAccount;
+}
+
+export interface AuditLogEntry {
+  id: number;
+  actor: string;
+  action: string;
+  target: string;
+  details: string | null;
+  created_at: string;
+}
