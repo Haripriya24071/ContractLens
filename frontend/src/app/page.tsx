@@ -2,336 +2,344 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
-const SPINE_ROWS = [
-  ["#1C34A6", "#A61C34", "#EFECE4", "#F2CE47"],
-  ["#5B28A6", "#F2CE47", "#C26B91", "#1C34A6"],
-  ["#A61C34", "#EFECE4", "#1C34A6", "#F2CE47"],
-  ["#C26B91", "#5B28A6", "#EFECE4", "#A61C34"],
-  ["#1C34A6", "#F2CE47", "#A61C34", "#EFECE4"],
-  ["#5B28A6", "#C26B91", "#F2CE47", "#1C34A6"],
+const SWATCHES = [
+  { id: "cobalt", name: "FACTS", hex: "#1C34A6", desc: "Extracts all 7 key fields with verbatim quote proof.", href: "/contracts/1" },
+  { id: "crimson", name: "FLAGS", hex: "#A61C34", desc: "Catches missing liability caps, vague clauses & prompt injections.", href: "/contracts/1" },
+  { id: "mustard", name: "DATES", hex: "#F2CE47", desc: "Python computes auto-renewal notice dates & INR fees.", href: "/timeline" },
+  { id: "plum", name: "DIFFS", hex: "#5B28A6", desc: "Detects conflicting SOW overrides against the MSA.", href: "/contracts/1/compare" },
+  { id: "mauve", name: "DRAFTS", hex: "#C26B91", desc: "Drafts renewal, termination & credit claim notices in one click.", href: "/inbox" },
 ];
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
 
 function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
 }
 
-function easeInOut(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-}
-
 export default function LandingPage() {
-  const stageRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState(SWATCHES[1]); // default bold Crimson matching video's bright red!
+  const targetP = useRef(0);
+  const currentP = useRef(0);
   const [p, setP] = useState(0);
 
+  // Buttery SLOW damped float loop (much slower & dreamier than the video!)
   useEffect(() => {
     let raf = 0;
-    const update = () => {
-      if (!stageRef.current) return;
-      const rect = stageRef.current.getBoundingClientRect();
-      const total = Math.max(1, rect.height - window.innerHeight);
-      setP(clamp01(-rect.top / total));
-    };
     const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(update);
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      targetP.current = clamp01(window.scrollY / max);
     };
-    update();
+    const tick = () => {
+      // Low lerp factor = slow, heavy, weightless drift
+      currentP.current = lerp(currentP.current, targetP.current, 0.045);
+      if (Math.abs(currentP.current - targetP.current) > 0.0004) {
+        setP(currentP.current);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    raf = requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
     };
   }, []);
 
-  // Exact scroll-animation.mp4 choreography mapped 0.0 -> 1.0:
-  // 0.00 - 0.44: Side-view truck drives left -> center along flush dark road under giant watermark
-  // 0.42 - 0.64: Road flips top-down, rounded cream corners close into curved T-intersection,
-  //              truck smoothly rotates -90deg (right) -> 0deg (down)
-  // 0.64 - 1.00: Top-down truck drives straight DOWN center black road between editorial panels
-  //              into the rising cobalt dossier spine at bottom
-  const h = easeInOut(clamp01(p / 0.44));
-  const turn = easeInOut(clamp01((p - 0.42) / 0.22));
-  const v = easeInOut(clamp01((p - 0.64) / 0.36));
+  // Dido's smooth slow flight path across the 4 sections (0.0 -> 1.0):
+  //   0.00 (Hero):      Center (x=50vw, y=52vh, rot=0deg, scale=1.08)
+  //   0.33 (Swatches):  Right  (x=72vw, y=52vh, rot=7deg, scale=1.02)
+  //   0.68 (Dark Drop): Center-Right (x=60vw, y=50vh, rot=-9deg, scale=0.92)
+  //   1.00 (Notes):     Right-Bottom (x=76vw, y=62vh, rot=4deg, scale=0.82)
+  let x = 50, y = 52, rot = 0, scale = 1.08;
+  if (p <= 0.33) {
+    const t = p / 0.33;
+    x = lerp(50, 72, t);
+    y = lerp(52, 50, t);
+    rot = lerp(0, 7, t);
+    scale = lerp(1.08, 1.0, t);
+  } else if (p <= 0.68) {
+    const t = (p - 0.33) / 0.35;
+    x = lerp(72, 60, t);
+    y = lerp(50, 48, t);
+    rot = lerp(7, -9, t);
+    scale = lerp(1.0, 0.92, t);
+  } else {
+    const t = (p - 0.68) / 0.32;
+    x = lerp(60, 78, t);
+    y = lerp(48, 60, t);
+    rot = lerp(-9, 4, t);
+    scale = lerp(0.92, 0.80, t);
+  }
 
-  const sideX = -10 + h * 46; // vw
-  const sideBandOpacity = 1 - clamp01((p - 0.44) / 0.12);
-  const sideTruckOpacity = 1 - clamp01((p - 0.40) / 0.08);
-
-  const interOpacity = clamp01((p - 0.42) / 0.10);
-  const leftCornerX = (1 - turn) * -55; // %
-  const rightCornerX = (1 - turn) * 55; // %
-
-  const topOpacity = clamp01((p - 0.42) / 0.07);
-  const topRotate = -90 + turn * 90;
-  const topY = -4 + v * 46; // vh
-
-  const spineRise = (1 - clamp01((p - 0.72) / 0.28)) * 105; // %
-
-  const SERVICES = [
-    { num: "01", title: "VERIFIED EXTRACTION", desc: "Parties, dates, renewal, payment, termination, and SLA — every quote verified verbatim." },
-    { num: "02", title: "RISK & CONFLICT FLAGS", desc: "Flags missing liability caps, vague timelines, prompt-injection lines, and SOW overrides." },
-    { num: "03", title: "PYTHON DATE ENGINE", desc: "Notice deadlines and INR fees computed deterministically in Python, never by the LLM." },
-    { num: "04", title: "ONE-CLICK DRAFTS", desc: "Draft non-renewal, termination, or credit claim notices citing the exact clause." },
-  ];
-  const serviceShift = h * -18; // % horizontal pan matching 00:12-00:18
+  // Gentle idle breathing bob
+  const isDarkZone = p > 0.50 && p < 0.86;
 
   return (
-    <div className="min-h-screen bg-void text-cream overflow-x-clip">
-      {/* Minimal navbar matching both references */}
-      <header className="fixed top-0 inset-x-0 z-50 h-14 bg-void/80 backdrop-blur border-b border-white/10">
+    <div
+      className="min-h-screen text-ink overflow-x-clip relative"
+      style={{
+        backgroundColor: "#EFECE4",
+        backgroundImage:
+          "radial-gradient(circle at 20% 15%, rgba(255,255,255,0.55), transparent 45%), radial-gradient(circle at 80% 70%, rgba(26,25,24,0.06), transparent 50%)",
+      }}
+    >
+      {/* Top Navbar: Fun stacked-folders logo LEFT, all links RIGHT */}
+      <header className="fixed top-0 inset-x-0 z-50 h-16 bg-cream/85 backdrop-blur border-b border-ink/10">
         <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between gap-6">
-          <Link href="/" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-cream/80 font-doc text-[11px] font-bold shrink-0">
-            CL
+          <Link href="/" className="inline-flex items-center gap-2.5 shrink-0 group">
+            <img
+              src="/logo.jpg"
+              alt="ContractLens"
+              className="h-9 w-9 rounded-lg object-cover border border-ink/15 shadow-sm transition-transform group-hover:scale-105"
+            />
+            <span className="font-doc text-lg font-semibold tracking-tight text-ink">
+              ContractLens
+            </span>
           </Link>
-          <nav className="flex items-center gap-5 text-xs">
-            <a href="#journey" className="text-cream/65 hover:text-cream">Journey</a>
-            <Link href="/contracts" className="text-cream/65 hover:text-cream">Fragments</Link>
-            <Link href="/inbox" className="text-cream/65 hover:text-cream">Inbox</Link>
-            <Link href="/timeline" className="text-cream/65 hover:text-cream">Timeline</Link>
-            <Link href="/alerts" className="text-cream/65 hover:text-cream">Alerts</Link>
-            <Link href="/audit" className="text-cream/65 hover:text-cream">Audit</Link>
-            <Link href="/contracts" className="px-3.5 py-1.5 rounded-full bg-mustard text-ink font-semibold hover:bg-mustard/90">
-              Archive
+
+          <nav className="flex items-center gap-5 text-xs overflow-x-auto" aria-label="Primary navigation">
+            <a href="#pick" className="text-ink/70 hover:text-ink whitespace-nowrap">Features</a>
+            <Link href="/contracts" className="text-ink/70 hover:text-ink whitespace-nowrap">Fragments</Link>
+            <Link href="/inbox" className="text-ink/70 hover:text-ink whitespace-nowrap">Inbox</Link>
+            <Link href="/timeline" className="text-ink/70 hover:text-ink whitespace-nowrap">Timeline</Link>
+            <Link href="/alerts" className="text-ink/70 hover:text-ink whitespace-nowrap">Alerts</Link>
+            <Link href="/audit" className="text-ink/70 hover:text-ink whitespace-nowrap">Audit</Link>
+            <Link
+              href="/contracts"
+              className="px-4 py-1.5 rounded-full bg-ink text-cream font-semibold hover:bg-ink/85 whitespace-nowrap"
+            >
+              Open Archive →
             </Link>
           </nav>
         </div>
       </header>
 
-      {/* OPENING: Aerial cobalt container-spine ship stream (frames 00:00 - 00:04) */}
-      <section className="relative h-screen w-full overflow-hidden bg-gradient-to-b from-[#060E35] via-cobalt to-[#050A26] flex items-center justify-center">
-        {/* Wake lines flanking the center dossier spine */}
-        <div className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[380px] border-x border-white/15 opacity-60" />
-        <div className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[250px] overflow-hidden">
-          <div className="animate-spine kinetic-motion flex flex-col gap-3 py-3">
-            {[...SPINE_ROWS, ...SPINE_ROWS].map((row, ri) => (
-              <div key={ri} className="grid grid-cols-4 gap-1.5 p-2 rounded-sm bg-void/85 border border-white/15">
-                {row.map((col, ci) => (
-                  <div key={ci} className="h-24 rounded-[1px]" style={{ backgroundColor: col }} />
-                ))}
-              </div>
-            ))}
+      {/* =====================================================================
+          FLOATING DIDO MASCOT — Glides slowly across the ENTIRE landing page!
+          Switches seamlessly from cream holding-docs pose to dark inspecting pose
+         ===================================================================== */}
+      <div
+        className="pointer-events-none fixed z-30 will-change-transform hidden md:block"
+        style={{
+          left: `${x}vw`,
+          top: `${y}vh`,
+          transform: `translate(-50%, -50%) rotate(${rot}deg) scale(${scale})`,
+          transition: "filter 500ms ease",
+        }}
+      >
+        <div
+          className="relative w-[270px] lg:w-[320px] rounded-full p-2"
+          style={{
+            boxShadow: `0 24px 60px ${selected.hex}40`,
+          }}
+        >
+          {/* Accent ring glow shifts when user picks a color swatch */}
+          <div
+            className="absolute inset-0 rounded-full opacity-25 blur-2xl transition-colors duration-500"
+            style={{ backgroundColor: selected.hex }}
+          />
+          <img
+            src={isDarkZone ? "/dido-inspecting.jpg" : "/dido-holding.jpg"}
+            alt="Dido ContractLens mascot"
+            className={`relative z-10 w-full h-auto rounded-3xl transition-opacity duration-500 ${
+              isDarkZone ? "border border-white/15 shadow-2xl" : "mix-blend-multiply"
+            }`}
+          />
+        </div>
+      </div>
+
+      {/* SECTION 1: HERO — Exact ORBIT giant split typography ("LENS  [DIDO]  PROOF") */}
+      <section className="relative min-h-screen pt-16 flex flex-col justify-between max-w-7xl mx-auto px-6 py-14">
+        <div />
+
+        <div className="relative flex flex-col items-center justify-center text-center">
+          <div className="w-full flex items-center justify-between select-none">
+            <span className="font-ui font-black uppercase text-[14vw] lg:text-[13vw] leading-none tracking-tighter text-ink">
+              LE
+            </span>
+            <span className="font-ui font-black uppercase text-[14vw] lg:text-[13vw] leading-none tracking-tighter text-ink">
+              NS
+            </span>
+          </div>
+
+          {/* Mobile fallback Dido */}
+          <img
+            src="/dido-holding.jpg"
+            alt="Dido holding contract folders"
+            className="md:hidden w-56 h-auto mx-auto my-4 mix-blend-multiply"
+          />
+
+          <div className="w-full flex items-center justify-between pt-2 border-t border-ink/15 mt-2">
+            <span className="font-ui font-extrabold uppercase text-2xl sm:text-4xl tracking-tight text-ink">
+              CONTRACTS
+            </span>
+            <span className="hidden sm:inline-block font-mono text-xs text-ink/55">
+              WITH VERIFIED PROOF
+            </span>
+            <span
+              className="font-ui font-extrabold uppercase text-2xl sm:text-4xl tracking-tight transition-colors duration-300"
+              style={{ color: selected.hex }}
+            >
+              SOLVED
+            </span>
           </div>
         </div>
 
-        {/* Minimal corner editorial copy matching frames 00:04 */}
-        <div className="relative z-10 max-w-6xl mx-auto px-6 w-full grid md:grid-cols-3 items-center gap-8">
-          <div className="space-y-2 md:text-left text-center bg-void/55 backdrop-blur-sm p-4 rounded border border-white/10">
-            <div className="text-[10px] uppercase tracking-[0.2em] text-mustard font-semibold">
-              Compliance you can verify
-            </div>
-            <p className="text-xs text-cream/75 leading-relaxed">
-              Every extracted fact must match a verbatim quote inside the document, or it is rejected.
-            </p>
-          </div>
-
-          <div className="text-center space-y-4">
-            <div className="text-[10px] uppercase tracking-[0.28em] text-cream/70">ContractLens · 2027</div>
-            <h1 className="font-doc text-5xl sm:text-6xl font-medium tracking-tight leading-none text-cream drop-shadow-lg">
-              Clause to<br />Action
-            </h1>
-            <div className="flex justify-center gap-2.5 pt-2">
-              <Link href="/contracts" className="px-4 py-2 rounded-full bg-mustard text-ink text-xs font-semibold hover:bg-mustard/90">
-                Open Fragments
-              </Link>
-              <a href="#journey" className="px-4 py-2 rounded-full border border-cream/50 text-cream text-xs font-medium hover:bg-white/10">
-                Scroll journey ↓
-              </a>
-            </div>
-          </div>
-
-          <div className="space-y-2 md:text-right text-center bg-void/55 backdrop-blur-sm p-4 rounded border border-white/10">
-            <div className="text-[10px] uppercase tracking-[0.2em] text-mauve font-semibold">
-              Deterministic math
-            </div>
-            <p className="text-xs text-cream/75 leading-relaxed">
-              Dates, notice windows, and INR penalties are calculated strictly in Python — never guessed by an LLM.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================================
-          EXACT CONTINUOUS HORIZONTAL -> CURVE -> VERTICAL ROAD SEQUENCE (440vh)
-         ======================================================================== */}
-      <section id="journey" ref={stageRef} className="relative h-[440vh] bg-void">
-        <div className="sticky top-0 h-screen w-full overflow-hidden bg-void">
-          {/* PHASE 1: Pure Cream Top Horizon + Flush Side-View Truck + Pure Black Bottom Road */}
-          <div className="absolute inset-0 flex flex-col" style={{ opacity: sideBandOpacity }}>
-            {/* Top cream horizon */}
-            <div className="relative h-[50vh] bg-cream overflow-hidden flex items-end">
-              <div
-                className="kinetic-motion select-none font-ui font-black uppercase text-[18vw] leading-[0.82] tracking-tighter text-ink/[0.06] whitespace-nowrap"
-                style={{ transform: `translateX(${4 - h * 26}%)` }}
-              >
-                OUR SERVICES
-              </div>
-
-              {/* Minimal side-view truck flush on the black road */}
-              <div
-                className="kinetic-motion absolute bottom-[-2px] left-0 w-[300px] sm:w-[410px] will-change-transform"
-                style={{ transform: `translateX(${sideX}vw)`, opacity: sideTruckOpacity }}
-              >
-                <svg viewBox="0 0 460 150" className="w-full h-auto" aria-label="Side view ContractLens truck">
-                  {/* Flat trailer in Fragments palette blocks */}
-                  <rect x="12" y="24" width="296" height="84" fill="#EFECE4" stroke="#141414" strokeWidth="2.5" />
-                  <rect x="16" y="28" width="70" height="76" fill="#1C34A6" />
-                  <rect x="89" y="28" width="70" height="76" fill="#A61C34" />
-                  <rect x="162" y="28" width="70" height="76" fill="#F2CE47" />
-                  <rect x="235" y="28" width="69" height="76" fill="#C26B91" />
-                  <rect x="12" y="108" width="320" height="10" fill="#141414" />
-                  {/* Cab */}
-                  <path d="M316 46 H386 L414 84 V118 H316 Z" fill="#1A1918" />
-                  <path d="M342 54 H380 L398 79 H342 Z" fill="#EFECE4" />
-                  <rect x="402" y="100" width="12" height="7" fill="#F2CE47" />
-                  {/* Wheels */}
-                  {[58, 96, 134, 342, 390].map((cx) => (
-                    <g key={cx}>
-                      <circle cx={cx} cy="126" r="15" fill="#141414" stroke="#EFECE4" strokeWidth="2" />
-                      <circle cx={cx} cy="126" r="5" fill="#F2CE47" />
-                    </g>
-                  ))}
-                </svg>
-              </div>
-            </div>
-
-            {/* Bottom pure black road (clean open editorial typography, zero card clutter!) */}
-            <div className="h-[50vh] bg-void text-cream px-6 flex flex-col justify-between py-10 overflow-hidden">
-              <div className="max-w-7xl mx-auto w-full flex flex-col md:flex-row md:items-start justify-between gap-8">
-                <div className="md:w-[42%] shrink-0">
-                  <h2 className="font-ui font-bold uppercase text-3xl sm:text-5xl leading-[0.98] tracking-tight">
-                    EVERYTHING YOUR<br />
-                    CONTRACTS NEED<br />
-                    <span className="text-cream/40">UNDER ONE ROOF.</span>
-                  </h2>
-                </div>
-
-                {/* Horizontally gliding minimal service items */}
-                <div className="flex-1 overflow-hidden">
-                  <div
-                    className="kinetic-motion flex gap-10 w-max transition-transform duration-150"
-                    style={{ transform: `translateX(${serviceShift}%)` }}
-                  >
-                    {SERVICES.map((s) => (
-                      <div key={s.num} className="w-[220px] space-y-2 shrink-0">
-                        <div className="text-[11px] font-mono text-mustard">{s.num}</div>
-                        <div className="text-xs font-bold tracking-wider text-cream">{s.title}</div>
-                        <p className="text-xs text-cream/55 leading-relaxed">{s.desc}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex justify-center">
-                <Link
-                  href="/contracts"
-                  className="px-5 py-2 rounded-full border border-white/25 text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/80 hover:bg-white/10"
-                >
-                  Open Archive
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* PHASE 2 & 3: Curved Black Intersection -> Vertical Road Drive -> Cobalt Spine */}
-          <div className="absolute inset-0 bg-void overflow-hidden" style={{ opacity: interOpacity }}>
-            {/* Left rounded cream rectangle forming the exact black curved intersection (frame 00:22) */}
-            <div
-              className="kinetic-motion absolute top-14 bottom-0 left-0 w-[calc(50%-52px)] bg-cream text-ink rounded-tr-[96px] p-8 sm:p-16 flex flex-col justify-between will-change-transform"
-              style={{ transform: `translateX(${leftCornerX}%)` }}
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-6">
+          <p className="text-xs sm:text-sm text-ink/65 max-w-md">
+            Scroll slowly — Dido carries your contract pile through extraction, conflict flags, Python deadline math, and one-click draft notices.
+          </p>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/contracts"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-cream shadow-md transition-colors"
+              style={{ backgroundColor: selected.hex }}
             >
-              <h2 className="font-ui font-bold uppercase text-4xl sm:text-6xl leading-[0.94] tracking-tight pt-8">
-                <span className="text-cobalt">RELIABILITY</span><br />
-                AT EVERY<br />
-                MILESTONE
-              </h2>
-              <p className="text-xs text-ink/60 max-w-xs leading-relaxed">
-                With verbatim source proof and Python-calculated deadlines, your team acts before auto-renewals lock you in — transparently and without guesswork.
-              </p>
-            </div>
-
-            {/* Right rounded cream rectangle forming the exact black curved intersection (frame 00:22) */}
-            <div
-              className="kinetic-motion absolute top-14 bottom-0 right-0 w-[calc(50%-52px)] bg-cream text-ink rounded-tl-[96px] p-8 sm:p-16 flex flex-col justify-between text-right will-change-transform"
-              style={{ transform: `translateX(${rightCornerX}%)` }}
+              Open Fragments Archive <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              href="/inbox"
+              className="px-4 py-2.5 rounded-full border border-ink/25 text-xs font-semibold hover:bg-ink hover:text-cream transition-colors"
             >
-              <div className="pt-8 space-y-2 max-w-xs ml-auto">
-                <h3 className="font-ui font-bold uppercase text-xl sm:text-2xl leading-tight tracking-tight">
-                  REAL-TIME<br />OBLIGATION<br />TRACKING
-                </h3>
-                <p className="text-xs text-ink/60 leading-relaxed">
-                  Know exactly what is overdue, due this week, or snoozed — with one-click draft notices citing the clause.
-                </p>
-              </div>
-              <div className="space-y-2 max-w-xs ml-auto">
-                <h3 className="font-ui font-bold uppercase text-xl sm:text-2xl leading-tight tracking-tight">
-                  CONFLICT &amp;<br />AMENDMENT<br />DIFFS
-                </h3>
-                <p className="text-xs text-ink/60 leading-relaxed">
-                  Spot Net 15 overrides, fee hikes, and liability shifts across your entire contract family.
-                </p>
-              </div>
-            </div>
-
-            {/* Rising cobalt container spine at the bottom of the vertical road (frame 00:26) */}
-            <div
-              className="kinetic-motion absolute bottom-0 left-1/2 w-[170px] h-40 bg-cobalt border-x-4 border-t-4 border-void overflow-hidden p-2 flex flex-col gap-1.5 will-change-transform"
-              style={{ transform: `translate(-50%, ${spineRise}%)` }}
-            >
-              {SPINE_ROWS.slice(0, 3).map((row, ri) => (
-                <div key={ri} className="grid grid-cols-4 gap-1 flex-1">
-                  {row.map((col, ci) => (
-                    <div key={ci} className="rounded-[1px]" style={{ backgroundColor: col }} />
-                  ))}
-                </div>
-              ))}
-            </div>
-
-            {/* Top-down truck rotating smoothly from horizontal (-90°) to vertical (0°) and driving STRAIGHT DOWN */}
-            <div
-              className="kinetic-motion absolute top-[18vh] left-1/2 z-30 will-change-transform"
-              style={{
-                opacity: topOpacity,
-                transform: `translate(-50%, ${topY}vh) rotate(${topRotate}deg)`,
-              }}
-            >
-              <svg viewBox="0 0 80 250" className="w-[68px] sm:w-[76px] h-auto" aria-label="Top-down ContractLens truck">
-                <rect x="10" y="6" width="60" height="172" rx="4" fill="#EFECE4" stroke="#141414" strokeWidth="2.5" />
-                <rect x="15" y="12" width="50" height="36" fill="#1C34A6" />
-                <rect x="15" y="52" width="50" height="36" fill="#A61C34" />
-                <rect x="15" y="92" width="50" height="36" fill="#F2CE47" />
-                <rect x="15" y="132" width="50" height="40" fill="#C26B91" />
-                <rect x="31" y="178" width="18" height="12" fill="#141414" />
-                <rect x="14" y="188" width="52" height="52" rx="8" fill="#1C34A6" stroke="#EFECE4" strokeWidth="2" />
-                <path d="M21 216 H59 L56 230 H24 Z" fill="#EFECE4" />
-                <rect x="19" y="236" width="12" height="4" fill="#F2CE47" />
-                <rect x="49" y="236" width="12" height="4" fill="#F2CE47" />
-              </svg>
-            </div>
+              Weekly Inbox
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Final minimal entrance into Fragments */}
-      <section className="relative z-30 bg-void text-cream py-24 px-6 text-center space-y-6 border-t border-white/10">
-        <div className="text-[11px] uppercase tracking-[0.25em] text-cream/50">
-          Unindexed Materials / Verified Contracts
-        </div>
-        <h2 className="font-doc text-5xl sm:text-6xl font-normal tracking-tight">
-          Enter <span className="text-mustard">Contracts 01–06</span>
-        </h2>
-        <div className="pt-2">
+      {/* SECTION 2: "PICK HIS DOSSIER" — Interactive Color Swatches matching "PICK HIS SUIT" */}
+      <section id="pick" className="relative min-h-screen max-w-7xl mx-auto px-6 py-24 flex items-center">
+        <div className="max-w-xl space-y-6 relative z-20">
+          <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-ink/55">
+            Interactive Feature Switcher
+          </div>
+          <h2 className="font-ui font-black uppercase text-5xl sm:text-7xl leading-[0.94] tracking-tight text-ink">
+            PICK HIS<br />
+            <span className="font-serif italic font-normal text-4xl sm:text-5xl text-ink/60">folder</span>{" "}
+            <span className="transition-colors duration-300" style={{ color: selected.hex }}>
+              {selected.name}
+            </span>
+          </h2>
+
+          {/* Clickable circular swatches matching video */}
+          <div className="flex items-center gap-3 pt-2">
+            {SWATCHES.map((sw) => {
+              const active = sw.id === selected.id;
+              return (
+                <button
+                  key={sw.id}
+                  onClick={() => setSelected(sw)}
+                  aria-label={`Select ${sw.name}`}
+                  className={`h-10 w-10 rounded-full transition-transform hover:scale-110 ${
+                    active ? "ring-2 ring-offset-2 ring-offset-cream ring-ink scale-110" : "opacity-85"
+                  }`}
+                  style={{ backgroundColor: sw.hex }}
+                />
+              );
+            })}
+          </div>
+
+          <p className="text-sm sm:text-base text-ink/75 max-w-md leading-relaxed pt-1">
+            {selected.desc}
+          </p>
+
           <Link
-            href="/contracts"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-mustard text-ink text-xs font-semibold uppercase tracking-widest hover:bg-mustard/90"
+            href={selected.href}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-cream shadow transition-transform hover:scale-105"
+            style={{ backgroundColor: selected.hex }}
           >
-            Open Fragments Archive →
+            Try {selected.name} →
           </Link>
         </div>
       </section>
+
+      {/* SECTION 3: DARK "DROP 01" READOUT BAND (matching dark countdown frame 00:10!) */}
+      <section className="relative min-h-[90vh] bg-void text-cream flex items-center py-24 px-6 border-y border-white/10">
+        <div className="max-w-7xl mx-auto w-full space-y-10 relative z-20">
+          <div className="flex items-center gap-3 font-mono text-xs text-cream/55">
+            <span className="text-mustard font-bold">DROP 01</span>
+            <span>·</span>
+            <span>LIVE CONTRACTLENS ENGINE</span>
+          </div>
+
+          {/* Giant numeric counters matching 24 04 10 36 */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 max-w-3xl">
+            {[
+              { val: "07", label: "Key fields extracted" },
+              { val: "60", label: "Day notice computed" },
+              { val: "00", label: "LLM date guesses" },
+              { val: "03", label: "Risk & SOW flags" },
+            ].map((stat) => (
+              <div key={stat.label} className="space-y-1">
+                <div className="font-mono font-bold text-5xl sm:text-7xl tracking-tight text-cream">
+                  {stat.val}
+                </div>
+                <div className="text-[11px] uppercase tracking-wider text-cream/55">
+                  {stat.label}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-xs sm:text-sm text-cream/65 max-w-md leading-relaxed">
+            Every extracted fact is matched verbatim against your uploaded PDF or DOCX. Prompt-injection instructions inside contracts are flagged and ignored.
+          </p>
+        </div>
+      </section>
+
+      {/* SECTION 4: "NOTES FROM CONTRACTLENS" (matching "NOTES FROM ORBIT" frame 00:12!) */}
+      <section className="relative max-w-7xl mx-auto px-6 py-24 space-y-10">
+        <div className="space-y-1 border-b border-ink/15 pb-6">
+          <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-ink/55">
+            Jump Straight In
+          </div>
+          <h2 className="font-ui font-black uppercase text-4xl sm:text-6xl tracking-tight text-ink">
+            NOTES FROM{" "}
+            <span className="transition-colors duration-300" style={{ color: selected.hex }}>
+              ARCHIVE
+            </span>
+          </h2>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl relative z-20">
+          {[
+            { num: "01", title: "Fragments Archive", desc: "Stacked colorful folders for every agreement, amendment & SOW.", href: "/contracts", bg: "#1C34A6", text: "#EFECE4" },
+            { num: "02", title: "Weekly Inbox", desc: "Overdue on top. Snooze never passes deadline. Draft notices.", href: "/inbox", bg: "#A61C34", text: "#EFECE4" },
+            { num: "03", title: "Timeline", desc: "Last safe dates to act grouped cleanly by month & team.", href: "/timeline", bg: "#F2CE47", text: "#1A1918" },
+            { num: "04", title: "Audit Export", desc: "Full trail of edits, confirmations & drafts as CSV or JSON.", href: "/audit", bg: "#C26B91", text: "#1A1918" },
+          ].map((card) => (
+            <Link
+              key={card.num}
+              href={card.href}
+              className="rounded-xl p-5 shadow-md transition-transform hover:-translate-y-1 flex flex-col justify-between gap-4"
+              style={{ backgroundColor: card.bg, color: card.text }}
+            >
+              <div className="space-y-1.5">
+                <div className="font-mono text-[10px] opacity-75">NOTE {card.num}</div>
+                <h3 className="font-doc text-xl font-semibold">{card.title}</h3>
+                <p className="text-xs opacity-90 leading-relaxed">{card.desc}</p>
+              </div>
+              <span className="text-xs font-semibold">Open →</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <footer className="bg-void text-cream/55 py-6 px-6 text-xs border-t border-white/10">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 text-cream">
+            <img src="/logo.jpg" alt="ContractLens" className="h-6 w-6 rounded object-cover" />
+            <span className="font-doc font-semibold">ContractLens</span>
+          </div>
+          <span>Dido assists contract review. Not legal advice. Dates &amp; money calculated in Python.</span>
+          <Link href="/contracts" className="hover:text-mustard">Open Fragments →</Link>
+        </div>
+      </footer>
     </div>
   );
 }
