@@ -1,187 +1,312 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileSearch, CalendarClock, FileWarning, FileSignature } from "lucide-react";
+import { ArrowRight, FileSearch, CalendarClock, FileSignature, ShieldAlert } from "lucide-react";
+
+const SPINE_BLOCKS = [
+  ["#1C34A6", "#A61C34", "#EFECE4", "#F2CE47"],
+  ["#5B28A6", "#F2CE47", "#C26B91", "#1C34A6"],
+  ["#A61C34", "#EFECE4", "#1C34A6", "#F2CE47"],
+  ["#C26B91", "#5B28A6", "#EFECE4", "#A61C34"],
+  ["#1C34A6", "#F2CE47", "#A61C34", "#EFECE4"],
+  ["#5B28A6", "#C26B91", "#F2CE47", "#1C34A6"],
+];
 
 export default function LandingPage() {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [truckProgress, setTruckProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (!trackRef.current) return;
+      const rect = trackRef.current.getBoundingClientRect();
+      const total = Math.max(1, rect.height - window.innerHeight);
+      const passed = Math.min(total, Math.max(0, -rect.top));
+      setTruckProgress(passed / total);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  // Truck drives smoothly from -10% to +72% horizontally as user scrolls through the sticky track
+  const truckX = -8 + truckProgress * 78;
+
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      {/* Header */}
-      <header className="border-b border-mist">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-ink text-paper text-xs font-doc font-semibold">
-              CL
-            </span>
-            <span className="font-doc text-xl font-semibold">ContractLens</span>
-          </div>
-          <nav className="hidden sm:flex items-center gap-6 text-sm text-ink/75">
-            <a href="#how" className="hover:text-ink">How it works</a>
-            <a href="#features" className="hover:text-ink">Features</a>
-            <a href="#pricing" className="hover:text-ink">Pricing</a>
+    <div className="min-h-screen bg-void text-cream overflow-x-clip">
+      {/* Minimal archival top bar matching Fragments */}
+      <header className="fixed top-0 inset-x-0 z-40 h-14 bg-void/85 backdrop-blur border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
+          <nav className="hidden sm:flex items-center gap-6 text-xs font-medium tracking-wide text-cream/75">
+            <a href="#flow" className="hover:text-cream transition-colors">Flow</a>
+            <a href="#milestones" className="hover:text-cream transition-colors">Milestones</a>
+            <Link href="/timeline" className="hover:text-cream transition-colors">Timeline</Link>
+            <Link href="/inbox" className="hover:text-cream transition-colors">Inbox</Link>
           </nav>
+
+          <Link href="/" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-cream/70 font-doc text-xs font-bold tracking-tight">
+            CL
+          </Link>
+
           <div className="flex items-center gap-3">
-            <Link
-              href="/inbox"
-              className="text-sm font-medium text-ink/80 hover:text-ink px-3 py-1.5"
-            >
-              Inbox
+            <Link href="/login" className="text-xs font-medium text-cream/75 hover:text-cream">
+              Sign in
             </Link>
             <Link
               href="/contracts"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium bg-action text-paper hover:bg-action/90 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-semibold bg-mustard text-ink hover:bg-mustard/90 transition-colors"
             >
-              Open Contracts
-              <ArrowRight className="h-4 w-4" />
+              Open Archive
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero: A real clause turning into a task */}
-      <section className="max-w-6xl mx-auto px-6 py-16 lg:py-24 grid lg:grid-cols-12 gap-12 items-center">
-        <div className="lg:col-span-6 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mist text-xs font-medium text-ink/80">
-            <span className="h-2 w-2 rounded-full bg-action" />
-            Business Contract Review &amp; Obligation Tracking
-          </div>
-          <h1 className="font-doc text-4xl sm:text-5xl font-semibold leading-tight tracking-tight">
-            Turn contracts into a{" "}
-            <mark className="source-highlight">to-do list with proof</mark>.
-          </h1>
-          <p className="text-lg text-ink/75 leading-relaxed">
-            What to do, who does it, by when, what happens if you don&apos;t, and the exact clause that says so.
-            Every date and rupee amount is calculated in code — never guessed by an LLM.
-          </p>
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link
-              href="/contracts"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-md text-sm font-semibold bg-action text-paper hover:bg-action/90 transition-colors"
-            >
-              Upload a contract
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/contracts?demo=load"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-md text-sm font-semibold border border-ink/20 hover:bg-mist transition-colors"
-            >
-              Try sample contract family
-            </Link>
-          </div>
-          <p className="text-xs text-ink/55">
-            Yellow means source proof. Red means overdue or at risk. Not legal advice.
-          </p>
-        </div>
-
-        {/* Visual Signature: Marked-up clause -> Structured Task Card */}
-        <div className="lg:col-span-6">
-          <div className="rounded-xl border border-ink/15 bg-paper shadow-sm overflow-hidden">
-            <div className="bg-mist px-4 py-2.5 flex items-center justify-between text-xs text-ink/70 border-b border-ink/10">
-              <span className="font-medium">northstar_msa_2026.pdf · Page 1</span>
-              <span>Clause 3.1</span>
-            </div>
-            <div className="p-6 font-doc text-base leading-relaxed border-b border-dashed border-ink/20">
-              <p className="text-ink/90">
-                3.1 Following the Expiration Date (31 March 2027),{" "}
-                <mark className="source-highlight">
-                  this Agreement shall automatically renew for successive periods of twelve (12) months each, unless either party delivers written Notice of non-renewal to the other party at least 60 days prior to the Expiration Date.
-                </mark>
-              </p>
-            </div>
-            <div className="p-5 bg-mist/40 flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-action">
-                  Extracted Task (Verified)
-                </span>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#FEE4E2] text-overdue border border-[#FECDCA]">
-                  Notice due: 30 Jan 2027
-                </span>
-              </div>
-              <div className="text-sm font-semibold text-ink">
-                Send written non-renewal notice at least 60 days before Expiration Date
-              </div>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-ink/70">
-                <span>Owner: <strong>Operations</strong></span>
-                <span>Consequence: <strong>Auto-renews 12 months</strong></span>
-                <span>Math: <code>2027-03-31 − 60 days</code></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how" className="bg-mist/60 border-y border-mist py-16">
-        <div className="max-w-6xl mx-auto px-6">
-          <h2 className="font-doc text-3xl font-semibold mb-10">Clause → Evidence → Money → Action</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { step: "1", title: "Upload", desc: "PDF or DOCX agreements, amendments, and SOWs grouped in one contract family." },
-              { step: "2", title: "Verify source", desc: "Every extracted fact must match a verbatim quote inside the document, or it is rejected." },
-              { step: "3", title: "Calculate dates", desc: "Plain Python computes notice deadlines, early exit fees, and alert schedules — never the LLM." },
-              { step: "4", title: "Act in one click", desc: "Work the weekly inbox, draft a cited notice for review, or print a team handover card." },
-            ].map((item) => (
-              <div key={item.step} className="bg-paper rounded-lg border border-ink/10 p-5 space-y-2">
-                <div className="h-7 w-7 rounded bg-ink text-paper text-xs font-semibold flex items-center justify-center">
-                  {item.step}
-                </div>
-                <h3 className="font-semibold text-base">{item.title}</h3>
-                <p className="text-sm text-ink/70 leading-relaxed">{item.desc}</p>
+      {/* SECTION 1: Vertical Cobalt Contract Spine Stream (truck video opening recolored in Fragments palette) */}
+      <section className="relative min-h-screen pt-14 flex items-center overflow-hidden bg-gradient-to-b from-[#0E1E6B] via-cobalt to-[#0B1233]">
+        {/* Animated vertical dossier spine down the center */}
+        <div className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[260px] sm:w-[320px] opacity-90 overflow-hidden">
+          <div className="animate-spine kinetic-motion flex flex-col gap-3 py-3">
+            {[...SPINE_BLOCKS, ...SPINE_BLOCKS].map((row, idx) => (
+              <div key={idx} className="grid grid-cols-4 gap-2 px-3 py-2.5 rounded bg-ink/80 border border-white/15 shadow-lg">
+                {row.map((color, ci) => (
+                  <div
+                    key={ci}
+                    className="h-20 rounded-sm border border-black/20"
+                    style={{ backgroundColor: color }}
+                  />
+                ))}
               </div>
             ))}
           </div>
         </div>
-      </section>
 
-      {/* Features */}
-      <section id="features" className="max-w-6xl mx-auto px-6 py-16">
-        <h2 className="font-doc text-3xl font-semibold mb-8">Built for teams without a legal ops department</h2>
-        <div className="grid md:grid-cols-3 gap-6">
-          {[
-            { icon: FileSearch, title: "Click-to-source verification", desc: "Every fact links directly to its highlighted clause. Prompt-injection lines are flagged and ignored." },
-            { icon: CalendarClock, title: "Last safe date to act", desc: "Timeline and weekly inbox show notice deadlines before auto-renewal locks you in." },
-            { icon: FileSignature, title: "One-click draft notices", desc: "Generate non-renewal, termination, or SLA credit claim drafts citing the exact clause. Humans approve." },
-            { icon: FileWarning, title: "Conflict & risk flags", desc: "Detects missing liability caps, vague deletion timelines, and SOW overrides against the MSA." },
-            { icon: CheckCircle2, title: "Cited Q&A & What-If", desc: "Ask questions across the family with citations — or 'The contract does not say.' Run termination math." },
-            { icon: FileSearch, title: "Printable handover card", desc: "One-page team summary of what we owe, what they owe, money, and key dates." },
-          ].map((f) => {
-            const Icon = f.icon;
-            return (
-              <div key={f.title} className="rounded-lg border border-ink/10 p-5 space-y-2">
-                <Icon className="h-5 w-5 text-action" />
-                <h3 className="font-semibold">{f.title}</h3>
-                <p className="text-sm text-ink/70 leading-relaxed">{f.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+        {/* Soft dark vignette so typography is ultra crisp */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-void/90 via-void/55 to-void/90" />
 
-      {/* Pricing (hypothesis) */}
-      <section id="pricing" className="bg-mist/50 border-t border-mist py-16">
-        <div className="max-w-6xl mx-auto px-6">
-          <h2 className="font-doc text-3xl font-semibold mb-2">Planned pricing (hypothesis)</h2>
-          <p className="text-sm text-ink/65 mb-8">Starting with Indian SMBs managing vendor and customer contracts.</p>
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              { name: "Free", price: "₹0", note: "3 contracts, source verification, weekly inbox" },
-              { name: "Team", price: "₹2,999/mo", note: "100 contracts, alerts, one-click draft notices", highlight: true },
-              { name: "Business", price: "₹9,999/mo", note: "500 contracts, roles, audit export, invoice check" },
-            ].map((plan) => (
-              <div
-                key={plan.name}
-                className={`rounded-lg p-6 bg-paper border ${plan.highlight ? "border-action ring-1 ring-action" : "border-ink/10"}`}
+        <div className="relative z-10 max-w-6xl mx-auto px-6 py-20 grid lg:grid-cols-12 gap-10 items-center w-full">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-mustard/50 bg-void/70 text-[11px] uppercase tracking-widest text-mustard font-semibold">
+              <span className="h-2 w-2 rounded-full bg-mustard" />
+              AI Agent Hackathon 2027 · Problem Statement 4
+            </div>
+            <h1 className="font-doc text-5xl sm:text-6xl font-semibold leading-[1.06] tracking-tight text-cream">
+              Every contract, carried from{" "}
+              <mark className="source-highlight">clause to action</mark>.
+            </h1>
+            <p className="text-base sm:text-lg text-cream/80 max-w-xl leading-relaxed">
+              Upload agreements, amendments, and SOWs. ContractLens verifies every verbatim quote,
+              calculates notice deadlines in Python, flags conflicts, and drafts your next notice.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                href="/contracts?demo=load"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded text-sm font-semibold bg-mustard text-ink hover:bg-mustard/90 transition-colors"
               >
-                <div className="text-sm font-medium text-ink/70">{plan.name}</div>
-                <div className="font-doc text-3xl font-semibold mt-1">{plan.price}</div>
-                <p className="text-sm text-ink/70 mt-2">{plan.note}</p>
+                Open Fragments Archive
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/contracts"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded text-sm font-semibold border border-cream/35 text-cream hover:bg-white/10 transition-colors"
+              >
+                Upload a contract
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="rounded-lg overflow-hidden border border-white/15 bg-cream text-ink shadow-2xl">
+              <div className="px-4 py-2 bg-crimson text-cream text-[11px] font-semibold uppercase tracking-wider flex justify-between">
+                <span>File #001 · Verified Excerpt</span>
+                <span>Clause 3.1</span>
+              </div>
+              <div className="p-5 font-doc text-sm leading-relaxed">
+                &ldquo;This Agreement shall automatically renew for twelve (12) months unless either party delivers{" "}
+                <mark className="source-highlight">written Notice of non-renewal at least 60 days prior to the Expiration Date</mark>.&rdquo;
+              </div>
+              <div className="px-5 py-3.5 bg-void text-cream flex items-center justify-between text-xs">
+                <span>Last safe date: <strong className="text-mustard">2027-01-30</strong></span>
+                <span className="px-2 py-0.5 rounded bg-crimson text-cream font-semibold">Auto-renew risk</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 2: Horizontal Scroll-Driven Truck Carrier Stage (recolored in Fragments palette!) */}
+      <section id="flow" ref={trackRef} className="relative h-[220vh] bg-void">
+        <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden bg-gradient-to-b from-cream via-cream to-void">
+          {/* Upper Cream Horizon with Giant Watermark Typography */}
+          <div className="relative flex-1 flex items-end pb-4 overflow-hidden">
+            <div
+              className="kinetic-motion pointer-events-none select-none font-ui font-black uppercase text-[14vw] leading-none tracking-tighter text-ink/[0.06] whitespace-nowrap"
+              style={{ transform: `translateX(${10 - truckProgress * 35}%)` }}
+            >
+              CLAUSE · PROOF · MONEY · ACTION
+            </div>
+
+            {/* SVG Carrier Truck hauling colored Fragments dossiers horizontally! */}
+            <div
+              className="kinetic-motion absolute bottom-0 left-0 w-[340px] sm:w-[440px] z-20 will-change-transform"
+              style={{ transform: `translateX(${truckX}vw)` }}
+            >
+              <svg viewBox="0 0 460 155" className="w-full h-auto drop-shadow-2xl" aria-label="ContractLens dossier carrier truck">
+                {/* Stacked archival contract containers on flatbed */}
+                <rect x="14" y="28" width="290" height="82" rx="4" fill="#1A1918" stroke="#1A1918" strokeWidth="2" />
+                <rect x="20" y="34" width="66" height="70" rx="2" fill="#1C34A6" />
+                <rect x="90" y="34" width="66" height="70" rx="2" fill="#A61C34" />
+                <rect x="160" y="34" width="66" height="70" rx="2" fill="#F2CE47" />
+                <rect x="230" y="34" width="68" height="70" rx="2" fill="#C26B91" />
+                {/* Subtle dossier lines on containers */}
+                <text x="53" y="73" textAnchor="middle" fill="#EFECE4" fontSize="9" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif">FACTS</text>
+                <text x="123" y="73" textAnchor="middle" fill="#EFECE4" fontSize="9" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif">FLAGS</text>
+                <text x="193" y="73" textAnchor="middle" fill="#1A1918" fontSize="9" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif">DATES</text>
+                <text x="264" y="73" textAnchor="middle" fill="#1A1918" fontSize="9" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif">DRAFT</text>
+                {/* Trailer chassis */}
+                <rect x="10" y="110" width="320" height="10" rx="2" fill="#141414" />
+                {/* Cab */}
+                <path d="M318 52 H382 L412 88 V120 H318 Z" fill="#1C34A6" stroke="#141414" strokeWidth="2" />
+                <path d="M342 60 H376 L396 84 H342 Z" fill="#EFECE4" opacity="0.92" />
+                <rect x="398" y="102" width="16" height="8" rx="1" fill="#F2CE47" />
+                {/* Wheels */}
+                {[58, 96, 134, 344, 392].map((cx) => (
+                  <g key={cx}>
+                    <circle cx={cx} cy="126" r="16" fill="#141414" />
+                    <circle cx={cx} cy="126" r="7" fill="#EFECE4" />
+                    <circle cx={cx} cy="126" r="3" fill="#A61C34" />
+                  </g>
+                ))}
+              </svg>
+            </div>
+          </div>
+
+          {/* Lower Dark Road with Scroll-Revealed Service Columns */}
+          <div className="bg-void text-cream border-t-2 border-mustard/60 py-12 px-6">
+            <div className="max-w-6xl mx-auto">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <h2 className="font-doc text-3xl sm:text-4xl font-semibold">
+                  Everything your contracts need <span className="text-mustard">under one roof</span>.
+                </h2>
+                <span className="text-xs font-mono text-cream/55">
+                  SCROLL PROGRESS · {Math.round(truckProgress * 100)}%
+                </span>
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {[
+                  { icon: FileSearch, color: "#1C34A6", num: "01", title: "Verified Extraction", desc: "7 key fields extracted with verbatim quotes. Rejected if not in the text." },
+                  { icon: ShieldAlert, color: "#A61C34", num: "02", title: "Risk & Conflict Flags", desc: "Missing liability caps, vague clauses, prompt-injections, and SOW conflicts." },
+                  { icon: CalendarClock, color: "#F2CE47", textDark: true, num: "03", title: "Python Date Engine", desc: "Auto-renewal notice dates & INR fees computed in code, never the LLM." },
+                  { icon: FileSignature, color: "#C26B91", textDark: true, num: "04", title: "One-Click Drafts", desc: "Draft renewal, termination, or SLA credit notices citing the clause." },
+                ].map((item, idx) => {
+                  const Icon = item.icon;
+                  const active = truckProgress >= idx * 0.2;
+                  return (
+                    <div
+                      key={item.num}
+                      className={`rounded-md p-5 border transition-all duration-500 ${
+                        active ? "opacity-100 translate-y-0 border-white/20 bg-white/[0.04]" : "opacity-35 translate-y-3 border-white/5"
+                      }`}
+                    >
+                      <div
+                        className={`inline-flex h-8 w-8 items-center justify-center rounded mb-3 ${item.textDark ? "text-ink" : "text-cream"}`}
+                        style={{ backgroundColor: item.color }}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div className="text-[11px] font-mono text-cream/50 mb-1">{item.num}</div>
+                      <h3 className="font-semibold text-base mb-1">{item.title}</h3>
+                      <p className="text-xs text-cream/70 leading-relaxed">{item.desc}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: Top-Down Vertical Road Split ("Reliability at every milestone") */}
+      <section id="milestones" className="relative bg-cream text-ink py-20 sm:py-28 border-y border-ink/15 overflow-hidden">
+        {/* Vertical dark road in center matching end of scroll-animation.mp4 */}
+        <div className="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-24 bg-void">
+          <div className="h-full w-full flex flex-col items-center justify-center gap-6">
+            <div className="w-10 h-44 rounded-sm bg-cream/95 border-2 border-void shadow-xl flex flex-col p-1 gap-1">
+              <div className="flex-1 bg-cobalt rounded-[1px]" />
+              <div className="flex-1 bg-crimson rounded-[1px]" />
+              <div className="flex-1 bg-mustard rounded-[1px]" />
+              <div className="flex-1 bg-mauve rounded-[1px]" />
+            </div>
+            <div className="w-10 h-8 rounded-b-md bg-cobalt border-2 border-cream/70" />
+          </div>
+        </div>
+
+        <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 md:gap-40 items-center relative z-10">
+          <div className="space-y-4">
+            <div className="text-xs font-semibold uppercase tracking-widest text-cobalt">
+              ContractLens Guarantee
+            </div>
+            <h2 className="font-doc text-4xl sm:text-5xl font-semibold leading-tight tracking-tight">
+              Reliability at every milestone.
+            </h2>
+            <p className="text-sm text-ink/75 leading-relaxed max-w-sm">
+              Every insight links straight back to its highlighted clause inside the punched binder dossier.
+              Humans always confirm and approve.
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            {[
+              { tag: "REAL-TIME INBOX", title: "What do I do this week?", desc: "Overdue items stay on top. Snoozing can never pass the contractual deadline.", color: "bg-crimson" },
+              { tag: "FAMILY COMPARE", title: "Spot conflicting SOWs", desc: "Side-by-side diffs catch Net 15 overrides, fee hikes, and liability shifts instantly.", color: "bg-cobalt" },
+              { tag: "TEAM HANDOVER", title: "One-page printable card", desc: "We owe, they owe, money, and key dates ready to print as PDF for Finance or Legal.", color: "bg-plum" },
+            ].map((m) => (
+              <div key={m.tag} className="space-y-1">
+                <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold tracking-wider text-cream ${m.color}`}>
+                  {m.tag}
+                </span>
+                <h3 className="font-doc text-xl font-semibold">{m.title}</h3>
+                <p className="text-sm text-ink/70">{m.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-mist py-6 text-center text-xs text-ink/55">
-        ContractLens · AI Agent Hackathon 2027 (Problem Statement 4) · Not legal advice.
-      </footer>
+      {/* SECTION 4: CTA into Fragments Archive */}
+      <section className="bg-void text-cream py-20 px-6 text-center space-y-6">
+        <div className="text-xs uppercase tracking-widest text-mauve font-semibold">
+          Unindexed Materials · Ready to Review
+        </div>
+        <h2 className="font-doc text-4xl sm:text-5xl font-semibold max-w-2xl mx-auto leading-tight">
+          Step into the <span className="text-mustard">Fragments</span> contract archive.
+        </h2>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link
+            href="/contracts?demo=load"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded text-sm font-semibold bg-mustard text-ink hover:bg-mustard/90 transition-colors"
+          >
+            Load Sample Family &amp; Explore
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link
+            href="/audit"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded text-sm font-semibold border border-cream/30 text-cream hover:bg-white/10 transition-colors"
+          >
+            Audit Log &amp; Roles
+          </Link>
+        </div>
+        <p className="text-[11px] text-cream/45 pt-4">
+          ContractLens assists business contract review. It does not provide legal advice.
+        </p>
+      </section>
     </div>
   );
 }
