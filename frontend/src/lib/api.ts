@@ -1,6 +1,8 @@
 import type {
   AlertItem,
   AskResult,
+  AuditLogEntry,
+  AuthTokenResponse,
   CompareResult,
   DocumentDetail,
   DocumentSummary,
@@ -10,13 +12,33 @@ import type {
   KeyFact,
   Obligation,
   ReviewFlag,
+  UserAccount,
 } from "./types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
+const TOKEN_KEY = "contractlens_token";
+
+export function getStoredToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
+export function setStoredToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  if (token) window.localStorage.setItem(TOKEN_KEY, token);
+  else window.localStorage.removeItem(TOKEN_KEY);
+}
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getStoredToken();
+  const headers = new Headers(init?.headers || {});
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
+    headers,
     cache: "no-store",
   });
   if (!res.ok) {
@@ -119,6 +141,58 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ termination_date }),
     }),
+  register: (body: { email: string; full_name: string; password: string }) =>
+    req<AuthTokenResponse>("/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  login: (body: { email: string; password: string }) =>
+    req<AuthTokenResponse>("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  me: () => req<UserAccount>("/auth/me"),
+  listUsers: () => req<UserAccount[]>("/auth/users"),
+  updateUserRole: (userId: number, role: "admin" | "editor" | "viewer") =>
+    req<UserAccount>(`/auth/users/${userId}/role`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role }),
+    }),
+  listAuditLogs: (params?: { action?: string; actor?: string }) => {
+    const sp = new URLSearchParams();
+    if (params?.action) sp.set("action", params.action);
+    if (params?.actor) sp.set("actor", params.actor);
+    const qs = sp.toString();
+    return req<AuditLogEntry[]>(`/audit${qs ? `?${qs}` : ""}`);
+  },
+  downloadAuditExport: async (format: "csv" | "json") => {
+    const token = getStoredToken();
+    const res = await fetch(`${API_URL}/audit/export?format=${format}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) {
+      let msg = `Export failed (${res.status})`;
+      try {
+        const data = await res.json();
+        if (data?.detail) msg = data.detail;
+      } catch {
+        // ignore
+      }
+      throw new Error(msg);
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `contractlens_audit_log.${format}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
 };
 
 export function formatFieldLabel(field: string): string {
